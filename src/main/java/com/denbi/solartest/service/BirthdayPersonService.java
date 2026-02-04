@@ -63,6 +63,13 @@ public class BirthdayPersonService {
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
+
+    @Transactional(readOnly = true)
+    public List<BirthdayPersonDTO> getAllPersonsBirthday() {
+        return personRepository.findAllOrderByBirthDate().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
     private BirthdayPersonDTO convertToDTO(BirthdayPersonEntity person) {
         BirthdayPersonDTO dto = BirthdayPersonDTO.builder()
                 .id(person.getId())
@@ -78,5 +85,6 @@ public class BirthdayPersonService {
         dto.calculateAgeAndStatus();
         return dto;
     }
+
 
 }
