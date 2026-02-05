@@ -61,6 +61,7 @@ public class FileStorageService {
     }
     
     public Path loadFile(String filename) {
+
         return Paths.get(uploadDir).resolve(filename);
     }
     
@@ -71,6 +72,7 @@ public class FileStorageService {
             log.info("Файл удален: {}", filename);
         } catch (IOException ex) {
             log.error("Не удалось удалить файл: {}", filename, ex);
+            throw new FileStorageException("Попробуйте позже", ex);
         }
     }
 }

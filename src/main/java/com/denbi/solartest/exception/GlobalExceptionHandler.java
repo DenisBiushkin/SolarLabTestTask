@@ -30,5 +30,15 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("An unexpected error occurred: " + ex.getMessage()));
     }
 
+    @ExceptionHandler(NullPointerException.class)
+    public ResponseEntity<ApiResponse<?>> handleNullPointerException(NullPointerException ex) {
+        String errorMessage = "Null pointer exception: " +
+                (ex.getMessage() != null ? ex.getMessage() : "Check your data and dependencies");
+
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.error(errorMessage));
+    }
+
 
 }

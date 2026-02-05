@@ -14,7 +14,7 @@ import java.time.temporal.ChronoUnit;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class BirthdayPersonDTO {
+public class BirthdayPersonDTO implements Comparable<BirthdayPersonDTO>  {
 
     private Long id;
     private String firstName;
@@ -76,8 +76,7 @@ public class BirthdayPersonDTO {
 
     private BirthdayStatus determineBirthdayStatus(LocalDate today, LocalDate nextBirthday) {
         // 1. Проверяем, сегодня ли день рождения
-        if (birthDate.getMonth() == today.getMonth() &&
-                birthDate.getDayOfMonth() == today.getDayOfMonth()) {
+        if (birthDate.getMonth() == today.getMonth() && birthDate.getDayOfMonth() == today.getDayOfMonth()) {
             return BirthdayStatus.TODAY;
         }
 
@@ -88,10 +87,24 @@ public class BirthdayPersonDTO {
             return BirthdayStatus.PAST_THIS_YEAR;
         }
 
-        // будет ли день рождения в этом году
-        if (thisYearBirthday.getYear() == today.getYear()) {
+        // будет ли день рождения в течении 30 дней
+        if (thisYearBirthday.getYear() == today.getYear() && daysUntilBirthday<31) {
             return BirthdayStatus.UPCOMING;
         }
         return BirthdayStatus.FUTURE;
+    }
+
+    @Override
+    public int compareTo(BirthdayPersonDTO other) {
+        if (this.daysUntilBirthday == null && other.daysUntilBirthday == null) {
+            return 0;
+        }
+        if (this.daysUntilBirthday == null) {
+            return 1;
+        }
+        if (other.daysUntilBirthday == null) {
+            return -1;
+        }
+        return Integer.compare(this.daysUntilBirthday, other.daysUntilBirthday);
     }
 }

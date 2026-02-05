@@ -16,15 +16,16 @@ import java.time.LocalDate;
 @Builder
 public class BirthdayPersonRequest {
     @NotBlank(message = "Требуется указать имя")
-    @Size(min = 2, max = 50, message = "Имя должно быть длинной от 2 до 50 символов")
+    @Size(min = 2, max = 70, message = "Имя должно быть длинной от 2 до 70 символов")
     private String firstName;
 
     @NotBlank(message = "Требуется указать фамилию")
-    @Size(min = 2, max = 50, message = "Фамилия должно быть длинной от 2 до 50 символов")
+    @Size(min = 2, max = 70, message = "Фамилия должно быть длинной от 2 до 70 символов")
     private String lastName;
 
     @NotNull(message = "Требуется указать дату рождения")
     @JsonFormat(pattern = "yyyy-MM-dd")
+    @PastOrPresent(message = "Дата рождения не может быть в будущем")
     private LocalDate birthDate;
 
     @Email(message = "Неверный формат Email")

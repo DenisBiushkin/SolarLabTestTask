@@ -21,15 +21,34 @@ public interface BirthdayPersonRepository extends
             @Param("month") int month,
             @Param("day") int day);
 
-    @Query("SELECT p FROM BirthdayPersonEntity p WHERE " +
-            "EXTRACT(MONTH FROM p.birthDate) = :currentMonth AND " +
-            "EXTRACT(DAY FROM p.birthDate) >= :currentDay OR " +
-            "EXTRACT(MONTH FROM p.birthDate) = :nextMonth " +
-            "ORDER BY EXTRACT(MONTH FROM p.birthDate), EXTRACT(DAY FROM p.birthDate)")
-    List<BirthdayPersonEntity> findUpcomingBirthdays(
-            @Param("currentMonth") int currentMonth,
-            @Param("currentDay") int currentDay,
-            @Param("nextMonth") int nextMonth);
+//    @Query("SELECT p FROM BirthdayPersonEntity p WHERE " +
+//            "EXTRACT(MONTH FROM p.birthDate) = :currentMonth AND " +
+//            "EXTRACT(DAY FROM p.birthDate) >= :currentDay OR " +
+//            "EXTRACT(MONTH FROM p.birthDate) = :nextMonth " +
+//            "ORDER BY EXTRACT(MONTH FROM p.birthDate), EXTRACT(DAY FROM p.birthDate)")
+//    List<BirthdayPersonEntity> findUpcomingBirthdays(
+//            @Param("currentMonth") int currentMonth,
+//            @Param("currentDay") int currentDay,
+//            @Param("nextMonth") int nextMonth);
+@Query("SELECT p FROM BirthdayPersonEntity p WHERE " +
+        "(" +
+        "   (EXTRACT(MONTH FROM p.birthDate) = :currentMonth AND " +
+        "    EXTRACT(DAY FROM p.birthDate) > :currentDay) OR " +
+        "   (EXTRACT(MONTH FROM p.birthDate) = :nextMonth AND " +
+        "    EXTRACT(DAY FROM p.birthDate) <= :daysNextMonth)" +
+        ") " +
+        "AND (" +
+        "   (EXTRACT(MONTH FROM p.birthDate) = :currentMonth AND " +
+        "    EXTRACT(DAY FROM p.birthDate) <= :maxDayCurrentMonth) OR " +
+        "   (EXTRACT(MONTH FROM p.birthDate) = :nextMonth)" +
+        ") " +
+        "ORDER BY EXTRACT(MONTH FROM p.birthDate), EXTRACT(DAY FROM p.birthDate)")
+List<BirthdayPersonEntity> findUpcomingBirthdays(
+        @Param("currentMonth") int currentMonth,
+        @Param("currentDay") int currentDay,
+        @Param("nextMonth") int nextMonth,
+        @Param("maxDayCurrentMonth") int maxDayCurrentMonth,
+        @Param("daysNextMonth") int daysNextMonth);
 
     @Query("SELECT p FROM BirthdayPersonEntity p " +
             "ORDER BY EXTRACT(MONTH FROM p.birthDate), EXTRACT(DAY FROM p.birthDate)")

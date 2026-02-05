@@ -16,6 +16,8 @@ CREATE TABLE solarlab.birthday_person (
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+
+--Эти данные не использовать,они неправильные!
 --Тестовые данные (фото потом добавить)
 INSERT INTO solarlab.birthday_person
 (first_name, second_name, birthdate, phone, email, photo_path, created_at, updated_at)
