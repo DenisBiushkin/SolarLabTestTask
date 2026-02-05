@@ -33,8 +33,55 @@
         <div class="search-box">
             <input type="text" id="search" placeholder="Поиск..." oninput="searchPersons()">
         </div>
+        <!--Блок сортировок-->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Фильтр по статусу:</label>
+                    <select id="status-filter" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">Все статусы</option>
+                        <option value="TODAY">Сегодня</option>
+                        <option value="UPCOMING">Ближайшие (30 дней)</option>
+                        <option value="FUTURE">Будущие</option>
+                        <option value="PAST_THIS_YEAR">Прошедшие</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Сортировка по имени:</label>
+                    <select id="name-sort" class="filter-select" onchange="applyFilters()">
+                        <option value="NONE">Без сортировки</option>
+                        <option value="FIRST_NAME_ASC">Имя (А-Я)</option>
+                        <option value="FIRST_NAME_DESC">Имя (Я-А)</option>
+                        <option value="LAST_NAME_ASC">Фамилия (А-Я)</option>
+                        <option value="LAST_NAME_DESC">Фамилия (Я-А)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Сортировка по дате:</label>
+                    <select id="date-sort" class="filter-select" onchange="applyFilters()">
+                        <option value="NONE">Без сортировки</option>
+                        <option value="DAYS_ASC">Дней до ДР (мало → много)</option>
+                        <option value="DAYS_DESC">Дней до ДР (много → мало)</option>
+                        <option value="BIRTHDATE_ASC">Дата рождения (раньше → позже)</option>
+                        <option value="BIRTHDATE_DESC">Дата рождения (позже → раньше)</option>
+                        <option value="AGE_ASC">Возраст (моложе → старше)</option>
+                        <option value="AGE_DESC">Возраст (старше → моложе)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <button onclick="resetFilters()" class="reset-btn">Сбросить фильтры</button>
+                </div>
+            </div>
+            <div id="filter-info" class="filter-info"></div>
+        </div>
+        <!-- Конец блока выбора сортировок-->
         <div id="all-list" class="person-list"></div>
     </div>
+
+
 
     <!-- Добавить/Изменить -->
     <div id="add" class="page">

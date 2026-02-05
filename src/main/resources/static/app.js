@@ -3,6 +3,7 @@ const API_BASE = 'http://localhost:8081/api';
 let currentPersonId = null;
 let currentPhotoFile = null;
 let pendingDeleteId = null;
+let allPersonsCache = [];
 
 // Запуск при загрузке
 window.onload = function() {
@@ -64,13 +65,17 @@ async function loadDashboard() {
     }
 }
 
-// Загрузка всех дней рождения
+// Загрузка всех дней рождения(Red)
 async function loadAllPersons() {
     try {
         const response = await fetch(`${API_BASE}/birthday`);
         const data = await response.json();
 
-        renderPersonList(data.data, 'all-list', 'Нет дней рождения');
+        // Сохраняем в кэш для фильтрации и сортировки на клиенте
+        allPersonsCache = data.data || [];
+
+        // Применяем текущие фильтры и сортировку
+        applyFilters();
 
     } catch (error) {
         console.error('Ошибка:', error);
@@ -78,23 +83,9 @@ async function loadAllPersons() {
     }
 }
 
-// Поиск (не работает по понятным причинам нету вилки)
+// Поиск
 async function searchPersons() {
-    const query = document.getElementById('search').value;
-    if (!query.trim()) {
-        loadAllPersons();
-        return;
-    }
-
-    try {
-        const response = await fetch(`${API_BASE}/birthday/search?query=${encodeURIComponent(query)}`);
-        const data = await response.json();
-
-        renderPersonList(data.data, 'all-list', 'Ничего не найдено');
-
-    } catch (error) {
-        console.error('Ошибка:', error);
-    }
+    applyFilters();
 }
 
 
@@ -173,7 +164,7 @@ function resetForm() {
     currentPhotoFile = null;
     currentPersonId = null;
 
-    // удаляем превьею
+    // удаляем превью
     const photoPreview = document.getElementById('photo-preview');
     if (photoPreview) {
         photoPreview.remove();
@@ -444,3 +435,136 @@ function showMessage(text, type) {
         message.style.display = 'none';
     }, 3000);
 }
+
+
+
+// Применение фильтров и сортировки
+function applyFilters() {
+    if (allPersonsCache.length === 0) {
+        document.getElementById('all-list').innerHTML = '';
+        const emptyContainer = document.getElementById('all-empty');
+        if (emptyContainer) emptyContainer.style.display = 'block';
+        return;
+    }
+
+    let filteredPersons = [...allPersonsCache];
+
+    // Фильтрация по поисковому запросу (только имя и фамилия)
+    const searchQuery = document.getElementById('search').value.toLowerCase().trim();
+    if (searchQuery) {
+        filteredPersons = filteredPersons.filter(person => {
+            const fullName = (person.firstName + ' ' + person.lastName).toLowerCase();
+            const firstName = person.firstName.toLowerCase();
+            const lastName = person.lastName.toLowerCase();
+
+            return fullName.includes(searchQuery) ||
+                firstName.includes(searchQuery) ||
+                lastName.includes(searchQuery);
+        });
+    }
+
+    //Фильтрация по статусу
+    const statusFilter = document.getElementById('status-filter').value;
+    if (statusFilter !== 'ALL') {
+        filteredPersons = filteredPersons.filter(person => person.status === statusFilter);
+    }
+
+    //Сортировка
+    const nameSort = document.getElementById('name-sort').value;
+    const dateSort = document.getElementById('date-sort').value;
+
+    //Сортировка по имени
+    if (nameSort !== 'NONE') {
+        filteredPersons.sort((a, b) => {
+            switch(nameSort) {
+                case 'FIRST_NAME_ASC':
+                    return a.firstName.localeCompare(b.firstName);
+                case 'FIRST_NAME_DESC':
+                    return b.firstName.localeCompare(a.firstName);
+                case 'LAST_NAME_ASC':
+                    return a.lastName.localeCompare(b.lastName);
+                case 'LAST_NAME_DESC':
+                    return b.lastName.localeCompare(a.lastName);
+                default:
+                    return 0;
+            }
+        });
+    }
+
+    // сортировка по дате/возрасту (имеет приоритет над сортировкой по имени)
+    if (dateSort !== 'NONE') {
+        filteredPersons.sort((a, b) => {
+            switch(dateSort) {
+                case 'DAYS_ASC':
+                    return (a.daysUntilBirthday || 999) - (b.daysUntilBirthday || 999);
+                case 'DAYS_DESC':
+                    return (b.daysUntilBirthday || 999) - (a.daysUntilBirthday || 999);
+                case 'BIRTHDATE_ASC':
+                    return new Date(a.birthDate) - new Date(b.birthDate);
+                case 'BIRTHDATE_DESC':
+                    return new Date(b.birthDate) - new Date(a.birthDate);
+                case 'AGE_ASC':
+                    return (a.age || 0) - (b.age || 0);
+                case 'AGE_DESC':
+                    return (b.age || 0) - (a.age || 0);
+                default:
+                    return 0;
+            }
+        });
+    }
+
+    // 4. Отображение результатов
+    renderFilteredPersons(filteredPersons);
+}
+
+// Отображение отфильтрованного списка
+function renderFilteredPersons(persons) {
+    const container = document.getElementById('all-list');
+    const emptyContainer = document.getElementById('all-empty');
+
+    if (!persons || persons.length === 0) {
+        container.innerHTML = '';
+        if (emptyContainer) emptyContainer.style.display = 'block';
+        return;
+    }
+
+    if (emptyContainer) emptyContainer.style.display = 'none';
+
+    // Обновляем информацию о фильтрах
+    const searchQuery = document.getElementById('search').value;
+    const statusFilter = document.getElementById('status-filter').value;
+    const statusText = getStatusText(statusFilter);
+
+    let filterInfo = `Найдено: ${persons.length} из ${allPersonsCache.length}`;
+    if (searchQuery) {
+        filterInfo += ` по запросу "${searchQuery}"`;
+    }
+    if (statusFilter !== 'ALL') {
+        filterInfo += `, статус: ${statusText}`;
+    }
+
+    const infoElement = document.getElementById('filter-info');
+    if (infoElement) {
+        infoElement.textContent = filterInfo;
+    }
+
+    // Отображаем список
+    renderPersonList(persons, 'all-list', 'Ничего не найдено');
+}
+
+// Сброс фильтров
+function resetFilters() {
+    document.getElementById('search').value = '';
+    document.getElementById('status-filter').value = 'ALL';
+    document.getElementById('name-sort').value = 'NONE';
+    document.getElementById('date-sort').value = 'NONE';
+    applyFilters();
+}
+
+window.onload = function() {
+    loadDashboard();
+    // Инициализация фильтров
+    document.getElementById('status-filter').value = 'ALL';
+    document.getElementById('name-sort').value = 'NONE';
+    document.getElementById('date-sort').value = 'NONE';
+};
