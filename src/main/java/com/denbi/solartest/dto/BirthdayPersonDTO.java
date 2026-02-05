@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.time.Period;
+import java.time.temporal.ChronoUnit;
 
 @Data
 @NoArgsConstructor
@@ -32,35 +32,66 @@ public class BirthdayPersonDTO {
     //переписать на enum
     private Integer age;
     private Integer daysUntilBirthday;
-    private boolean isBirthdayToday;
-    private boolean isUpcoming;
+    private BirthdayStatus status;
 
     public String getFullName() {
         return firstName + " " + lastName;
     }
 
     public void calculateAgeAndStatus() {
-        //Вычисляем флаги для сортировки на фронте
         LocalDate today = LocalDate.now();
+        this.age = calculateAge(birthDate, today);
+        LocalDate nextBirthday = getNextBirthday();
+        this.daysUntilBirthday = (int) ChronoUnit.DAYS.between(today, nextBirthday);
+        this.status = determineBirthdayStatus(today, nextBirthday);
+    }
 
-        // Возраст
-        this.age = Period.between(birthDate, today).getYears();
+    private Integer calculateAge(LocalDate birthDate, LocalDate today) {
+        int age = today.getYear() - birthDate.getYear();
 
-        //1990-03-31 --> 2026-03-31
-        LocalDate nextBirthday = birthDate.withYear(today.getYear());
+        // Корректируем, если день рождения в этом году еще не наступил
+        boolean hasBirthdayPassedThisYear =
+                (today.getMonthValue() > birthDate.getMonthValue()) ||
+                        (today.getMonthValue() == birthDate.getMonthValue() &&
+                                today.getDayOfMonth() >= birthDate.getDayOfMonth());
 
-
-        //Отредактировать
-        if (nextBirthday.isBefore(today) || nextBirthday.isEqual(today)) {
-            nextBirthday = nextBirthday.plusYears(1);
+        if (!hasBirthdayPassedThisYear) {
+            age--;
         }
 
-        this.daysUntilBirthday = Period.between(today, nextBirthday).getDays();
+        return age;
+    }
 
-        this.isBirthdayToday = daysUntilBirthday == 0 &&
-                birthDate.getMonth() == today.getMonth() &&
-                birthDate.getDayOfMonth() == today.getDayOfMonth();
+    public LocalDate getNextBirthday() {
+        LocalDate today = LocalDate.now();
+        LocalDate thisYearBirthday = birthDate.withYear(today.getYear());
 
-        this.isUpcoming = daysUntilBirthday <= 30 && daysUntilBirthday > 0;
+        if (thisYearBirthday.isBefore(today)) {
+            // День рождения в этом году уже прошел, берем следующий год
+            return thisYearBirthday.plusYears(1);
+        }
+
+        return thisYearBirthday;
+    }
+
+    private BirthdayStatus determineBirthdayStatus(LocalDate today, LocalDate nextBirthday) {
+        // 1. Проверяем, сегодня ли день рождения
+        if (birthDate.getMonth() == today.getMonth() &&
+                birthDate.getDayOfMonth() == today.getDayOfMonth()) {
+            return BirthdayStatus.TODAY;
+        }
+
+        LocalDate thisYearBirthday = birthDate.withYear(today.getYear());
+
+        // прошел ли день рождения в этом году
+        if (thisYearBirthday.isBefore(today)) {
+            return BirthdayStatus.PAST_THIS_YEAR;
+        }
+
+        // будет ли день рождения в этом году
+        if (thisYearBirthday.getYear() == today.getYear()) {
+            return BirthdayStatus.UPCOMING;
+        }
+        return BirthdayStatus.FUTURE;
     }
 }

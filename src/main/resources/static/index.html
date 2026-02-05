@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поздравлятор</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <!-- Шапка -->
+    <header class="header">
+        <h1>Поздравлятор</h1>
+        <nav class="nav">
+            <button onclick="showPage('dashboard')" class="nav-btn active">Главная</button>
+            <button onclick="showPage('all')" class="nav-btn">Все ДР</button>
+            <button onclick="showPage('add')" class="nav-btn">Добавить</button>
+        </nav>
+    </header>
+
+    <!-- Главная страница -->
+    <div id="dashboard" class="page active">
+        <h2>Сегодняшние дни рождения</h2>
+        <div id="today-list" class="person-list"></div>
+
+        <h2>Ближайшие дни рождения</h2>
+        <div id="upcoming-list" class="person-list"></div>
+    </div>
+
+    <!-- Все дни рождения -->
+    <div id="all" class="page">
+        <h2>Все дни рождения</h2>
+        <div class="search-box">
+            <input type="text" id="search" placeholder="Поиск..." oninput="searchPersons()">
+        </div>
+        <div id="all-list" class="person-list"></div>
+    </div>
+
+    <!-- Добавить/Изменить -->
+    <div id="add" class="page">
+        <h2 id="form-title">Добавить человека</h2>
+
+        <form id="person-form" onsubmit="savePerson(event)">
+            <input type="hidden" id="person-id">
+
+            <div class="form-group">
+                <label>Имя *</label>
+                <input type="text" id="first-name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Фамилия *</label>
+                <input type="text" id="last-name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Дата рождения *</label>
+                <input type="date" id="birth-date" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email">
+            </div>
+
+            <div class="form-group">
+                <label>Телефон</label>
+                <input type="tel" id="phone">
+            </div>
+
+            <div class="form-group">
+                <label>Фото</label>
+                <input type="file" id="photo" accept="image/*">
+            </div>
+
+
+            <div class="form-buttons">
+                <button type="button" onclick="showPage('dashboard')">Назад</button>
+                <button type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Модальное окно удаления -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <h3>Удалить?</h3>
+            <p id="delete-message"></p>
+            <div class="modal-buttons">
+                <button onclick="closeModal()">Отмена</button>
+                <button onclick="confirmDelete()" class="delete-btn">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сообщения -->
+    <div id="message" class="message"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -23,6 +23,8 @@ public class BirthdayPersonService {
 
     private final BirthdayPersonRepository personRepository;
 
+    private final String NOT_FOUND_BY_ID ="Person not found with id: ";
+
 
     public BirthdayPersonDTO createPerson(BirthdayPersonRequest request) {
         BirthdayPersonEntity person = BirthdayPersonEntity.builder()
@@ -39,7 +41,7 @@ public class BirthdayPersonService {
 
     public BirthdayPersonDTO updatePerson(Long id, BirthdayPersonRequest request) {
         BirthdayPersonEntity person = personRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Person not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND_BY_ID+ id));
 
         person.setFirstName(request.getFirstName());
         person.setLastName(request.getLastName());
@@ -94,7 +96,7 @@ public class BirthdayPersonService {
                 .email(person.getEmail())
                 .phone(person.getPhoneNumber())
                 .photoUrl(person.getPhotoPath() != null ?
-                        "/api/files/" + person.getPhotoPath() : null)
+                        "http://localhost:8081/api/files/" + person.getPhotoPath() : null)
                 .build();
 
         dto.calculateAgeAndStatus();
@@ -103,17 +105,26 @@ public class BirthdayPersonService {
 
     public void deletePerson(Long id) {
         if (!personRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Person not found with id: " + id);
+            throw new ResourceNotFoundException(NOT_FOUND_BY_ID + id);
         }
         personRepository.deleteById(id);
+
     }
 
     @Transactional(readOnly = true)
     public BirthdayPersonDTO getPersonById(Long id) {
         BirthdayPersonEntity person = personRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Person not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND_BY_ID+ id));
 
         return convertToDTO(person);
+    }
+
+    public void updatePersonPhoto(Long id, String photoPath) {
+        BirthdayPersonEntity person = personRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND_BY_ID+ id));
+
+        person.setPhotoPath(photoPath);
+        personRepository.save(person);
     }
 
 }
