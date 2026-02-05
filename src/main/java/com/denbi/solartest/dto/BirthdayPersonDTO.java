@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.Period;
 
 @Data
 @NoArgsConstructor
@@ -27,6 +28,8 @@ public class BirthdayPersonDTO {
     private String phone;
     private String photoUrl;
 
+
+    //переписать на enum
     private Integer age;
     private Integer daysUntilBirthday;
     private boolean isBirthdayToday;
@@ -37,5 +40,27 @@ public class BirthdayPersonDTO {
     }
 
     public void calculateAgeAndStatus() {
+        //Вычисляем флаги для сортировки на фронте
+        LocalDate today = LocalDate.now();
+
+        // Возраст
+        this.age = Period.between(birthDate, today).getYears();
+
+        //1990-03-31 --> 2026-03-31
+        LocalDate nextBirthday = birthDate.withYear(today.getYear());
+
+
+        //Отредактировать
+        if (nextBirthday.isBefore(today) || nextBirthday.isEqual(today)) {
+            nextBirthday = nextBirthday.plusYears(1);
+        }
+
+        this.daysUntilBirthday = Period.between(today, nextBirthday).getDays();
+
+        this.isBirthdayToday = daysUntilBirthday == 0 &&
+                birthDate.getMonth() == today.getMonth() &&
+                birthDate.getDayOfMonth() == today.getDayOfMonth();
+
+        this.isUpcoming = daysUntilBirthday <= 30 && daysUntilBirthday > 0;
     }
 }

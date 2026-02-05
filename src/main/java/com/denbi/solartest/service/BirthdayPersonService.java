@@ -7,6 +7,7 @@ import com.denbi.solartest.entity.BirthdayPersonEntity;
 import com.denbi.solartest.exception.ResourceNotFoundException;
 import com.denbi.solartest.repository.BirthdayPersonRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional
+@Slf4j
 public class BirthdayPersonService {
 
     private final BirthdayPersonRepository personRepository;
@@ -64,6 +66,19 @@ public class BirthdayPersonService {
                 .collect(Collectors.toList());
     }
 
+    //Сегодняшние
+    @Transactional(readOnly = true)
+    public List<BirthdayPersonDTO> getTodayBirthdays() {
+        LocalDate today = LocalDate.now();
+        log.warn(today.toString());
+        List<BirthdayPersonEntity> persons = personRepository.findByBirthDateMonthAndDay(
+                today.getMonthValue(), today.getDayOfMonth());
+
+        return persons.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
     @Transactional(readOnly = true)
     public List<BirthdayPersonDTO> getAllPersonsBirthday() {
         return personRepository.findAllOrderByBirthDate().stream()
@@ -86,5 +101,19 @@ public class BirthdayPersonService {
         return dto;
     }
 
+    public void deletePerson(Long id) {
+        if (!personRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Person not found with id: " + id);
+        }
+        personRepository.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public BirthdayPersonDTO getPersonById(Long id) {
+        BirthdayPersonEntity person = personRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Person not found with id: " + id));
+
+        return convertToDTO(person);
+    }
 
 }
